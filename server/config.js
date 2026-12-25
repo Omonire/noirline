@@ -3,16 +3,24 @@ import 'dotenv/config';
 const stripTrailingSlash = (value = '') => value.replace(/\/+$/, '');
 const isTrue = (value) => ['1', 'true', 'yes', 'on'].includes(String(value || '').toLowerCase());
 
+const openaiApiKey = (process.env.OPENAI_API_KEY || '').trim();
+const openaiBaseUrl = (process.env.OPENAI_BASE_URL || '').trim();
+
+// A Groq key starts with gsk_. With only that key set, use Groq's
+// OpenAI-compatible endpoint and a fast model that supports tool calls.
+const usesGroq =
+  /api\.groq\.com/i.test(openaiBaseUrl) || (!openaiBaseUrl && openaiApiKey.startsWith('gsk_'));
+
 export const config = {
   port: Number(process.env.PORT || 3001),
 
   // Neon
   databaseUrl: process.env.DATABASE_URL || process.env.POSTGRES_URL || '',
 
-  // LLM (OpenAI or any OpenAI-compatible endpoint)
-  openaiApiKey: process.env.OPENAI_API_KEY || '',
-  openaiModel: process.env.OPENAI_MODEL || 'gpt-4o-mini',
-  openaiBaseUrl: process.env.OPENAI_BASE_URL || undefined,
+  // LLM (OpenAI, Groq, or any OpenAI-compatible endpoint)
+  openaiApiKey,
+  openaiModel: process.env.OPENAI_MODEL || (usesGroq ? 'openai/gpt-oss-120b' : 'gpt-4o-mini'),
+  openaiBaseUrl: openaiBaseUrl || (usesGroq ? 'https://api.groq.com/openai/v1' : undefined),
 
   // Twilio
   twilioAccountSid: process.env.TWILIO_ACCOUNT_SID || '',

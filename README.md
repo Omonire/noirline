@@ -27,7 +27,7 @@ service to host.
         ▼
  Express + ws (api/index.js)
         │  streams text tokens back to Twilio as they arrive
-        ├──► OpenAI chat completions + tools: accuse_suspect, remember_name, take_note
+        ├──► LLM chat completions (Groq or OpenAI) + tools: accuse_suspect, remember_name, take_note
         ├──► Neon Postgres: cases, callers, calls (transcripts, solved cases, memory)
         ▼
  React dashboard (same deployment) ── polls /api/dashboard every 2.5 s:
@@ -75,14 +75,24 @@ line so you can see the plumbing work.
 With `npm run build && npm start`, Express serves the built React app on `:3001` — the same shape as
 production. `vercel dev` also works and runs the project the way Vercel does.
 
+### Free AI key (Groq)
+
+A Groq API key is free and needs no card. Create one at
+[console.groq.com/keys](https://console.groq.com/keys), then set only `OPENAI_API_KEY` in `.env`
+(the key starts with `gsk_`). The app detects a Groq key and uses Groq's endpoint
+(`https://api.groq.com/openai/v1`) and the `openai/gpt-oss-120b` model by itself. Set
+`OPENAI_MODEL=openai/gpt-oss-20b` for a faster model, or any other Groq model. An OpenAI key
+(`sk-...`) still works with no extra settings, and other OpenAI-compatible providers work through
+`OPENAI_BASE_URL`.
+
 ### Environment variables
 
 | Variable | Needed | What it is |
 |----------|--------|------------|
 | `DATABASE_URL` | yes | Neon pooled connection string. |
-| `OPENAI_API_KEY` | yes | Key for the LLM. Any OpenAI-compatible API works. |
-| `OPENAI_MODEL` | no | Defaults to `gpt-4o-mini`. |
-| `OPENAI_BASE_URL` | no | Set to use another OpenAI-compatible provider. |
+| `OPENAI_API_KEY` | yes | Key for the LLM. Groq (`gsk_...`) or OpenAI (`sk-...`). Any OpenAI-compatible API works. |
+| `OPENAI_MODEL` | no | Defaults to `openai/gpt-oss-120b` for a Groq key, `gpt-4o-mini` for OpenAI. |
+| `OPENAI_BASE_URL` | no | Set to use another OpenAI-compatible provider. Not needed for Groq or OpenAI keys. |
 | `TWILIO_ACCOUNT_SID` | yes | From the Twilio Console. |
 | `TWILIO_AUTH_TOKEN` | yes | Validates `X-Twilio-Signature` on the webhook and the WebSocket upgrade. |
 | `DEMO_PHONE_NUMBER` | yes | The Twilio number callers dial (E.164, e.g. `+15551234567`). Shown on the dashboard. |
