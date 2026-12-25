@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
+import DemoDesk from './components/DemoDesk.jsx';
 import LiveWire from './components/LiveWire.jsx';
 import CaseFiles from './components/CaseFiles.jsx';
 import CallBook from './components/CallBook.jsx';
@@ -60,6 +61,7 @@ export default function App() {
       )}
       <main>
         <Hero data={data} />
+        <DemoDesk />
         <LiveWire data={data} />
         <CaseFiles data={data} />
         <CallBook data={data} />
