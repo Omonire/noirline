@@ -138,7 +138,7 @@ app.post('/api/demo-chat', express.json({ limit: '24kb' }), async (req, res) => 
     const validIds = new Set(ordered.map((item) => item.id));
     const incoming = req.body?.session || {};
     const solvedCaseIds = Array.isArray(incoming.caller?.solvedCaseIds) ? incoming.caller.solvedCaseIds.filter((id) => validIds.has(id)).slice(0, ordered.length) : [];
-    const caller = { id: null, phone: 'browser-demo', name: String(incoming.caller?.name || '').trim().replace(/\\s+/g, ' ').slice(0, 60) || null, solvedCaseIds, notes: Array.isArray(incoming.caller?.notes) ? incoming.caller.notes.slice(-6) : [], callCount: 0 };
+    const caller = { id: null, phone: 'browser-demo', name: String(incoming.caller?.name || '').trim().replace(/\s+/g, ' ').slice(0, 60) || null, solvedCaseIds, notes: Array.isArray(incoming.caller?.notes) ? incoming.caller.notes.slice(-6) : [], callCount: 0 };
     const caseFile = ordered.find((item) => item.id === incoming.caseId) || pickCaseForCaller(ordered, caller) || ordered[0];
     const turns = Array.isArray(incoming.turns) ? incoming.turns.filter((turn) => ['user', 'assistant'].includes(turn?.role)).slice(-18).map((turn) => ({ role: turn.role, text: String(turn.text || '').slice(0, 1500), at: turn.at || new Date().toISOString() })) : [];
     const session = { turns, caller, allCases: ordered, caseFile, allSolved: allSolvedFor(ordered, caller), caseFresh: incoming.caseFresh !== false, caseNonce: Number.isInteger(incoming.caseNonce) ? incoming.caseNonce : 0, callSid: null };
