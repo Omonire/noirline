@@ -102,8 +102,9 @@ A Groq API key is free and needs no card. Create one at
 | `TWILIO_LANGUAGE` | no | Defaults to `en-US`. |
 | `SKIP_TWILIO_VALIDATION` | no | Local testing only. Never set this in production. |
 
-Add **every** variable to Vercel (Project → Settings → Environment Variables) for Production and
-Preview, then redeploy.
+Add the Account SID and Auth Token for signature validation. Add `TWILIO_API_KEY` and `TWILIO_API_SECRET` to enable the authenticated Twilio REST API client; the API key pair is optional until a REST operation is used. Keep secrets encrypted in Vercel. Add every required variable to Production and Preview, then redeploy.
+
+The server exposes `getTwilioClient()` from `server/twilio.js` for REST API operations. The health endpoint reports whether all API-key credentials are configured as `twilioApiKey`.
 
 ---
 
