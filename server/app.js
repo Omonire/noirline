@@ -7,6 +7,7 @@ import { buildRelayTwiml, getTwilioClient, verifyWebhook } from './twilio.js';
 import * as db from './db.js';
 import { CASES } from './cases.js';
 import { greetingFor, publicCase, sortedCases, allSolvedFor, pickCaseForCaller } from './game.js';
+import { runTurn } from './agent.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -122,6 +123,32 @@ app.post('/api/connect-action', formParser, async (req, res) => {
     }
   }
   res.type('text/xml').send('<?xml version="1.0" encoding="UTF-8"?><Response/>');
+});
+
+// ---- Browser detective demo (no Twilio required) --------------------------
+
+app.post('/api/demo-chat', express.json({ limit: '24kb' }), async (req, res) => {
+  if (!config.openaiApiKey) { res.status(503).json({ ok: false, error: 'The detective is offline: configure OPENAI_API_KEY first.' }); return; }
+  const message = String(req.body?.message || '').trim().slice(0, 1000);
+  if (!message) { res.status(400).json({ ok: false, error: 'Write a message before sending it.' }); return; }
+  try {
+    let cases = CASES;
+    if (db.databaseEnabled()) { try { const stored = await db.getCases(); if (stored.length) cases = stored; } catch (err) { console.warn('[demo-chat] using built-in cases:', err.message); } }
+    const ordered = sortedCases(cases);
+    const validIds = new Set(ordered.map((item) => item.id));
+    const incoming = req.body?.session || {};
+    const solvedCaseIds = Array.isArray(incoming.caller?.solvedCaseIds) ? incoming.caller.solvedCaseIds.filter((id) => validIds.has(id)).slice(0, ordered.length) : [];
+    const caller = { id: null, phone: 'browser-demo', name: String(incoming.caller?.name || '').trim().replace(/\\s+/g, ' ').slice(0, 60) || null, solvedCaseIds, notes: Array.isArray(incoming.caller?.notes) ? incoming.caller.notes.slice(-6) : [], callCount: 0 };
+    const caseFile = ordered.find((item) => item.id === incoming.caseId) || pickCaseForCaller(ordered, caller) || ordered[0];
+    const turns = Array.isArray(incoming.turns) ? incoming.turns.filter((turn) => ['user', 'assistant'].includes(turn?.role)).slice(-18).map((turn) => ({ role: turn.role, text: String(turn.text || '').slice(0, 1500), at: turn.at || new Date().toISOString() })) : [];
+    const session = { turns, caller, allCases: ordered, caseFile, allSolved: allSolvedFor(ordered, caller), caseFresh: incoming.caseFresh !== false, caseNonce: Number.isInteger(incoming.caseNonce) ? incoming.caseNonce : 0, callSid: null };
+    session.turns.push({ role: 'user', text: message, at: new Date().toISOString() });
+    const freshAtStart = session.caseFresh, nonceAtStart = session.caseNonce;
+    const result = await runTurn({ session, onText: () => {} });
+    if (freshAtStart && session.caseFresh && session.caseNonce === nonceAtStart) session.caseFresh = false;
+    session.turns.push({ role: 'assistant', text: result.text, at: new Date().toISOString() });
+    res.json({ ok: true, reply: result.text, turns: session.turns, caller: { name: session.caller.name, solvedCaseIds: session.caller.solvedCaseIds, notes: session.caller.notes }, caseId: session.caseFile?.id || null, case: session.caseFile ? { id: session.caseFile.id, title: session.caseFile.title, year: session.caseFile.year, location: session.caseFile.location, mission: session.caseFile.mission } : null, caseFresh: session.caseFresh, caseNonce: session.caseNonce, allSolved: session.allSolved });
+  } catch (err) { console.error('[demo-chat] turn failed:', err?.message || err); res.status(502).json({ ok: false, error: 'Marlowe could not get a clear line. Try that message again.' }); }
 });
 
 // ---- Dashboard ------------------------------------------------------------
