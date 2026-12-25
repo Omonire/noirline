@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config, originForRequest } from './config.js';
-import { buildRelayTwiml, verifyWebhook } from './twilio.js';
+import { buildRelayTwiml, getTwilioClient, verifyWebhook } from './twilio.js';
 import * as db from './db.js';
 import { CASES } from './cases.js';
 import { greetingFor, publicCase, sortedCases, allSolvedFor, pickCaseForCaller } from './game.js';
@@ -49,6 +49,7 @@ app.get('/api/health', (req, res) => {
     database: db.databaseEnabled(),
     llm: Boolean(config.openaiApiKey),
     twilioAuth: Boolean(config.twilioAuthToken),
+    twilioApiKey: Boolean(getTwilioClient()),
   });
 });
 
