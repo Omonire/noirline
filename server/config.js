@@ -1,6 +1,6 @@
 import 'dotenv/config';
 
-const stripTrailingSlash = (value = '') => value.replace(/\\/+$/, '');
+const stripTrailingSlash = (value = '') => value.replace(/\/+$/, '');
 const isTrue = (value) => ['1', 'true', 'yes', 'on'].includes(String(value || '').toLowerCase());
 
 const openaiApiKey = (process.env.OPENAI_API_KEY || '').trim();
@@ -9,7 +9,7 @@ const openaiBaseUrl = (process.env.OPENAI_BASE_URL || '').trim();
 // A Groq key starts with gsk_. With only that key set, use Groq's
 // OpenAI-compatible endpoint and a fast model that supports tool calls.
 const usesGroq =
-  /api\\.groq\\.com/i.test(openaiBaseUrl) || (!openaiBaseUrl && openaiApiKey.startsWith('gsk_'));
+  /api\.groq\.com/i.test(openaiBaseUrl) || (!openaiBaseUrl && openaiApiKey.startsWith('gsk_'));
 
 export const config = {
   port: Number(process.env.PORT || 3001),
@@ -38,7 +38,7 @@ export const config = {
   language: process.env.TWILIO_LANGUAGE || 'en-US',
 };
 
-const isLocalHost = (host) => /^(localhost|127\\.0\\.0\\.1|\\[::1\\])(:\\d+)?$/i.test(host);
+const isLocalHost = (host) => /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host);
 
 /** Public origin (https://...) that Twilio uses to reach this app. */
 export function originForRequest(req) {
