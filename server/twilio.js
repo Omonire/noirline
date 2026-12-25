@@ -22,9 +22,8 @@ let apiClientCredentials = '';
 
 /**
  * Return an authenticated Twilio REST API client when API-key credentials are
- * configured. Use this for future REST operations (for example, managing calls).
- * The Account Auth Token remains separate and is used only for request-signature
- * validation below.
+ * configured. The Account Auth Token remains separate and is used only for
+ * request-signature validation below.
  */
 export function getTwilioClient() {
   const { twilioAccountSid, twilioApiKeySid, twilioApiKeySecret } = config;
@@ -95,12 +94,17 @@ export function buildRelayTwiml(req, { greeting }) {
     ['ttsProvider', config.ttsProvider],
     ['transcriptionProvider', 'Deepgram'],
     ['speechModel', 'nova-3-general'],
+    // Semantics-aware turn taking: Conversation Relay decides when the caller is done.
     ['turnDetection', 'true'],
     ['speechTimeout', '2000'],
+    // The caller can always talk over the detective.
     ['interruptible', 'any'],
     ['interruptSensitivity', 'medium'],
+    // "yeah", "uh-huh" should not cut him off mid-sentence.
     ['ignoreBackchannel', 'true'],
+    // Do not let his own voice from the caller's speaker interrupt him.
     ['echoPromptFiltering', 'true'],
+    // If the Vercel function recycles mid-call, keep the call alive and reconnect.
     ['applicationReconnect', 'true'],
     ['hints', HINTS],
   ];
@@ -117,5 +121,5 @@ export function buildRelayTwiml(req, { greeting }) {
     '    </ConversationRelay>',
     '  </Connect>',
     '</Response>',
-  ].join('\\n');
+  ].join('\n');
 }
