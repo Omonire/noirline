@@ -22,8 +22,11 @@ export const config = {
   openaiModel: process.env.OPENAI_MODEL || (usesGroq ? 'openai/gpt-oss-120b' : 'gpt-4o-mini'),
   openaiBaseUrl: openaiBaseUrl || (usesGroq ? 'https://api.groq.com/openai/v1' : undefined),
 
-  // Twilio
+  // Twilio: API keys authenticate REST API requests; the Auth Token is
+  // still required to validate incoming webhook and WebSocket signatures.
   twilioAccountSid: process.env.TWILIO_ACCOUNT_SID || '',
+  twilioApiKeySid: process.env.TWILIO_API_KEY || process.env.TWILIO_API_KEY_SID || '',
+  twilioApiKeySecret: process.env.TWILIO_API_SECRET || '',
   twilioAuthToken: process.env.TWILIO_AUTH_TOKEN || '',
   demoPhoneNumber: process.env.DEMO_PHONE_NUMBER || '',
   publicBaseUrl: stripTrailingSlash(process.env.PUBLIC_BASE_URL || ''),

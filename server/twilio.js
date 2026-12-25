@@ -17,6 +17,26 @@ const HINTS = [
   .filter((value, index, list) => list.indexOf(value) === index)
   .join(',');
 
+let apiClient = null;
+let apiClientCredentials = '';
+
+/**
+ * Return an authenticated Twilio REST API client when API-key credentials are
+ * configured. The Account Auth Token remains separate and is used only for
+ * request-signature validation below.
+ */
+export function getTwilioClient() {
+  const { twilioAccountSid, twilioApiKeySid, twilioApiKeySecret } = config;
+  if (!twilioAccountSid || !twilioApiKeySid || !twilioApiKeySecret) return null;
+
+  const credentials = `${twilioAccountSid}:${twilioApiKeySid}:${twilioApiKeySecret}`;
+  if (!apiClient || apiClientCredentials !== credentials) {
+    apiClient = twilio(twilioApiKeySid, twilioApiKeySecret, { accountSid: twilioAccountSid });
+    apiClientCredentials = credentials;
+  }
+  return apiClient;
+}
+
 function escapeXml(value) {
   return String(value)
     .replace(/&/g, '&amp;')
