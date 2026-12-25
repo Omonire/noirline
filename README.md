@@ -93,7 +93,9 @@ A Groq API key is free and needs no card. Create one at
 | `OPENAI_API_KEY` | yes | Key for the LLM. Groq (`gsk_...`) or OpenAI (`sk-...`). Any OpenAI-compatible API works. |
 | `OPENAI_MODEL` | no | Defaults to `openai/gpt-oss-120b` for a Groq key, `gpt-4o-mini` for OpenAI. |
 | `OPENAI_BASE_URL` | no | Set to use another OpenAI-compatible provider. Not needed for Groq or OpenAI keys. |
-| `TWILIO_ACCOUNT_SID` | yes | Your Twilio Account SID. |\n| `TWILIO_API_KEY` | no* | Standard API Key SID for Twilio REST API authentication. |\n| `TWILIO_API_SECRET` | no* | Secret for the Standard API Key. Keep encrypted. |
+| `TWILIO_ACCOUNT_SID` | yes | Your Twilio Account SID. |
+| `TWILIO_API_KEY` | no* | Standard API Key SID for Twilio REST API authentication. |
+| `TWILIO_API_SECRET` | no* | Secret for the Standard API Key. Keep encrypted. |
 | `TWILIO_AUTH_TOKEN` | yes | Account Auth Token; still required to validate `X-Twilio-Signature` on webhooks and WebSocket upgrades. API Key credentials do not replace it. |
 | `DEMO_PHONE_NUMBER` | yes | The Twilio number callers dial (E.164, e.g. `+15551234567`). Shown on the dashboard. |
 | `PUBLIC_BASE_URL` | recommended | `https://your-project.vercel.app`. Builds the `wss://` URL and signs the webhook check. |
